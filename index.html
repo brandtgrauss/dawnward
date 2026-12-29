@@ -1,0 +1,157 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1d3933"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Dawnward"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><title>Dawnward</title><style>
+:root{font:16px system-ui,-apple-system,sans-serif;color:#f7efd8;background:#132a27}*{box-sizing:border-box}body{margin:0}
+main{max-width:520px;margin:auto;min-height:100vh;background:#1d3933;padding:calc(18px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Georgia,serif;color:#ffe0a0}h1{font-size:29px;margin:3px 0 14px}h2{font-size:24px;margin:0 0 12px}h3{font-size:19px;margin:18px 0 8px}
+p{line-height:1.45}small,.muted{color:#bed0c3;font-size:13px}
+.panel{background:#2b4940;border:1px solid #59786b;border-radius:17px;padding:17px;margin:14px 0}
+.scene{position:relative;height:174px;border:3px solid #dbb66e;border-radius:17px;background:linear-gradient(#91c5d2 0 48%,#598969 48%);display:flex;align-items:end;justify-content:space-around;padding:16px;font-size:54px}
+.scene.night{background:linear-gradient(#1a3154 0 48%,#2b5b4b 48%)}
+.sceneLabel{position:absolute;top:10px;left:12px;font-size:13px;font-weight:800;background:#fff1c8e0;color:#21382f;padding:6px 10px;border-radius:9px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.tabs button{padding:12px 4px}.tabs button.active{background:#f4d18c}
+button{border:0;border-radius:11px;padding:11px;background:#dbb36d;color:#21382f;font:inherit;font-weight:750;cursor:pointer}
+button.secondary{background:#385a50;color:#f7efd8;border:1px solid #6d897c}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #ffde8e}
+input,select,textarea{width:100%;padding:11px;background:#18352e;color:#fff;border:1px solid #769285;border-radius:9px;font:inherit}
+label{display:block;margin:12px 0 5px;font-size:14px}.hide{display:none!important}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.quest,.entry{border-top:1px solid #638075;padding:13px 0}.quest:first-child{border-top:0}
+.actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}.actions button{font-size:12px;padding:9px}
+.selected{outline:2px solid #ffde8e}.full{width:100%;margin-top:14px}
+.choice{display:block;width:100%;text-align:left;margin:8px 0;background:#38584d;color:#fff0cf;border:1px solid #779082;padding:14px}
+.choice.selected{background:#d5b171;color:#20362d}
+.sub{margin:12px 0 0 14px;padding:11px 12px;border-left:4px solid #e2a65a;background:#20403a;border-radius:0 10px 10px 0}
+.sub .tag{font-size:11px;font-weight:800;letter-spacing:.06em;color:#ffcf8a;text-transform:uppercase}
+.battle{margin:14px 0;padding:18px;border-radius:15px;background:#193e35;border:2px solid #d6b270}
+.battle .figures{font-size:52px;display:flex;justify-content:space-around;text-align:center}
+.battle .title{display:block;text-align:center;color:#ffe0a0;font:700 23px Georgia,serif;margin:12px 0 6px}
+.battle .story{text-align:center}.battle .facts{text-align:center;display:block}
+.rebuild{margin-top:16px;padding-top:14px;border-top:1px dashed #8aa596;text-align:left}
+.rebuild h4{margin:6px 0;color:#ffcf8a;font:700 17px Georgia,serif}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;background:#2d4f45;color:#fff0cf;border:1px solid #6f8b7d;padding:11px;font-weight:600;font-size:14px}
+.opt.selected{background:#d5b171;color:#20362d}
+.done-note{color:#ffe0a0;font-weight:700;text-align:center;margin-top:12px}
+details{margin-top:13px}summary{color:#ffe0a0;cursor:pointer}.status{color:#ffe0a0}
+.footer{font-size:12px;color:#bed0c3;margin:16px 4px}
+.datebar{display:flex;gap:6px;align-items:center}.datebar input{padding:7px;width:auto;flex:1}.datebar button{padding:7px 11px}
+</style></head><body><main>
+<small>THE LONG WATCH</small><h1>Dawnward <small>v0.6</small></h1>
+<div class="scene" id="scene"><span class="sceneLabel" id="sceneLabel">The Riverside Camp</span><span>⛺</span><span id="tower">🏰</span><span>🧙🏻‍♂️</span></div>
+<div class="panel"><div class="row"><div class="datebar"><button class="secondary" id="prevDay" type="button" aria-label="Previous day">‹</button><input type="date" id="dateInput" aria-label="Day being logged"><button class="secondary" id="nextDay" type="button" aria-label="Next day">›</button></div><strong id="xp"></strong></div><small id="counts"></small></div>
+<nav class="tabs"><button data-tab="quests" class="active" type="button">Expedition</button><button data-tab="watch" type="button">Night Watch</button><button data-tab="records" type="button">Records</button></nav>
+
+<section class="panel" id="quests"><h2>Today's Quests</h2><p class="muted">Check in now or during your review. Unreported never means missed. Repair and recovery steps appear under the habit they protect.</p><div id="questsList"></div><button id="toWatch" class="full" type="button">Begin the Night Watch</button></section>
+
+<section class="panel hide" id="watch"><h2>The Night Watch</h2><p>Night settles over the village, and the fire burns low. The orc warbands never rest for long. Sit a while, watchman, and tell the tale of this day: what foul beasts came against your walls?</p>
+<div id="watchForm">
+<label for="enemy">Who challenged you?</label><select id="enemy"><option>Gorbag the Doomscroll</option><option>Grûshnak the Sluggard</option><option>Thrakzug the Unready</option></select>
+<label for="context">What were you trying to protect?</label><select id="context"><option value="morning">My morning routine</option><option value="work">Focused work</option><option value="bedtime">My bedtime routine</option><option value="other">Something else</option></select>
+<label for="defense">What had you planned to do to prevent the distraction?</label><input id="defense">
+<label for="prep">Did you follow that preparation plan?</label><select id="prep"><option value="unreported">Not sure / unreported</option><option value="yes">Yes</option><option value="partial">Partly</option><option value="no">No</option><option value="na">Not applicable</option></select>
+<h3>What happened when the distraction came up?</h3>
+<button class="choice" data-choice="avoided" type="button">I stayed focused and avoided it.</button>
+<button class="choice" data-choice="returned" type="button">I got distracted, noticed it, and returned to what mattered.</button>
+<button class="choice" data-choice="exceeded" type="button">I got distracted and went beyond the limit I'd set.</button>
+<div id="followup" class="hide"><label for="minutes">About how many minutes did it interrupt you? (optional)</label><input id="minutes" type="number" min="0" max="1440" step="1" inputmode="numeric">
+<details id="reflection"><summary>What contributed, or what helped? (optional)</summary><label for="reason">Main factor</label><select id="reason"><option value="">Not specified</option><option>Phone too accessible</option><option>Tired or stressed</option><option>Forgot preparation</option><option>Noticed and put phone away</option><option>Unexpected interruption</option><option>Other / unsure</option></select><label for="notes">Your notes</label><textarea id="notes" placeholder="What happened in real life?"></textarea></details></div>
+<button class="full" id="record" type="button">Resolve Encounter</button><p class="status" id="message" aria-live="polite"></p></div>
+<div id="battleResult" class="hide" aria-live="polite"></div>
+<h3>Today's Encounters</h3><div id="encounters"></div></section>
+
+<section class="panel hide" id="records"><h2>Adventurer's Ledger</h2><div id="stats"></div><h3>This Day's Battle Report</h3><div id="review"></div>
+<button class="full" id="csv" type="button">Export CSV</button><button class="full secondary" id="backup" type="button">Download JSON Backup</button>
+<label for="restore">Restore a JSON backup (v0.4 or v0.5)</label><input id="restore" type="file" accept=".json,application/json">
+<p class="muted">Saved in this browser only. Back up regularly. The game cannot independently verify your actions.</p></section>
+<p class="footer">Prototype v0.6 · Real-life responses determine battle outcomes · No cloud sync</p></main>
+<script>
+(()=>{'use strict';
+const KEY='dawnward-v1',OLD=['first-watch-v05','first-watch-v04','first-watch-v03','first-watch-v01'];const $=id=>document.getElementById(id);
+const habits=[['wake','The Early Watch','Wake at 6 AM'],['sleep','Keeper of Rest','Asleep by 10 PM'],['defense','Ready the Watchtower','Prepare phone defenses'],['provisions','Morning Provisions','Coffee, electrolytes, vitamins'],['gym','Prepare for Battle','Pack gym bag if applicable'],['sacred','The Sacred Hour','Journal, Scripture, prayer'],['plan','Chart the Course','Calendar review and planning']];
+const contextHabit={morning:'sacred',bedtime:'sleep',work:'defense',other:'defense'};
+const contextName={morning:'morning routine',work:'focused work',bedtime:'bedtime routine',other:'chosen priority'};
+const presets={morning:'Keep phone away during morning routine',work:'Keep phone away or use Screen Time limits during focus block',bedtime:'Put phone on charger by 9 PM',other:'Describe the defense you planned'};
+const repairOpts={morning:['Charge phone outside the bedroom overnight','Leave phone in another room until my Sacred Hour is done','Set up journal and Bible the night before'],work:['Put phone in another room during focus blocks','Set or tighten Screen Time limits for work hours','Handle phone messages only through my Mac'],bedtime:['Put phone on charger by 9 PM','Turn on an evening Screen Time downtime','Charge phone outside the bedroom'],other:['Remove the trigger from my environment ahead of time','Decide my boundary before the moment comes']};
+const recoverOpts={morning:['Return to my full morning routine tomorrow','Do a shorter Sacred Hour rather than skip it'],work:['Start tomorrow with the most important task first','Plan tomorrow\'s focus block during my evening review'],bedtime:['Protect a full bedtime routine tomorrow night','Adjust tomorrow\'s plans to get the rest I need'],other:['Name the next right step and do it first tomorrow']};
+const pad=n=>String(n).padStart(2,'0');const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const shift=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return fmt(new Date(y,m-1,d+n))};
+let day=fmt(new Date()),s={entries:{},encounters:[],subquests:[]};
+function normalize(v){if(!v||typeof v!=='object'||!v.entries||typeof v.entries!=='object')return null;return{entries:v.entries,encounters:Array.isArray(v.encounters)?v.encounters:[],subquests:Array.isArray(v.subquests)?v.subquests:[]}}
+try{const v=normalize(JSON.parse(localStorage.getItem(KEY)));if(v)s=v;else for(const k of OLD){const o=normalize(JSON.parse(localStorage.getItem(k)));if(o){s=o;s.encounters=s.encounters.map(e=>({...e,importedFrom:e.importedFrom||k}));break}}}catch(e){}
+let choice='';const save=()=>localStorage.setItem(KEY,JSON.stringify(s));
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>(globalThis.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
+const entries=()=>Object.entries(s.entries).flatMap(([date,items])=>Object.entries(items).map(([id,r])=>({date,id,...r})));
+const dayEnc=()=>s.encounters.filter(e=>e.date===day);const daySubs=()=>s.subquests.filter(q=>q.date===day);
+const xp=()=>entries().reduce((n,e)=>n+(e.result==='done'?20:e.result==='partial'?10:0),0)+s.encounters.filter(e=>e.outcome==='victory').length*20+s.subquests.reduce((n,q)=>n+(q.result==='done'?15:q.result==='partial'?7:0),0);
+const resultLabel={done:'Done',partial:'Partial',missed:'Missed',na:'N/A'};
+function btns(attr,id,cur){return [['done','Done'],['partial','Partial'],['missed','Missed'],['na','N/A'],['clear','Clear']].map(([v,t])=>'<button type="button" class="secondary '+(cur===v?'selected':'')+'" '+attr+'="'+esc(id)+'" data-v="'+v+'">'+t+'</button>').join('')}
+function render(){
+ const q=s.entries[day]||{},x=xp(),subs=daySubs();$('dateInput').value=day;
+ $('xp').textContent=x+' XP · Lv '+(1+Math.floor(x/150));
+ $('counts').textContent=Object.keys(q).length+'/7 quests · '+subs.filter(r=>r.result).length+'/'+subs.length+' repair steps · '+dayEnc().length+' encounters';
+ const damaged=subs.some(r=>r.kind==='repair'&&r.result!=='done');$('tower').textContent=damaged?'🏚️':'🏰';
+ $('sceneLabel').textContent=damaged?'The Watchtower Needs Repair':'The Riverside Camp';
+ $('questsList').innerHTML=habits.map(([id,title,desc])=>{
+  const mine=subs.filter(r=>r.habit===id);
+  return '<div class="quest"><strong>'+title+'</strong><br><small>'+desc+' · '+(resultLabel[q[id]?.result]||'unreported')+'</small><div class="actions">'+btns('data-h',id,q[id]?.result)+'</div>'+
+  mine.map(r=>'<div class="sub"><span class="tag">'+(r.kind==='repair'?'🔨 Repair the wall':'🌅 Recover your ground')+'</span><br><strong>'+esc(r.text)+'</strong><br><small>After '+esc(r.enemy)+' · '+esc(contextName[r.context]||r.context)+' · '+(resultLabel[r.result]||'unreported')+'</small><div class="actions">'+btns('data-sq',r.id,r.result)+'</div></div>').join('')+'</div>'}).join('');
+ document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{s.entries[day]??={};if(b.dataset.v==='clear')delete s.entries[day][b.dataset.h];else s.entries[day][b.dataset.h]={result:b.dataset.v,loggedAt:new Date().toISOString()};save();render()});
+ document.querySelectorAll('[data-sq]').forEach(b=>b.onclick=()=>{const r=s.subquests.find(z=>z.id===b.dataset.sq);if(!r)return;if(b.dataset.v==='clear'){delete r.result;delete r.loggedAt}else{r.result=b.dataset.v;r.loggedAt=new Date().toISOString()}save();render()});
+ $('encounters').innerHTML=dayEnc().map(e=>'<div class="entry"><strong>'+esc(e.enemy)+'</strong> · '+esc(contextName[e.context]||e.context)+'<br>'+esc(e.outcome)+' · '+(e.breach==='yes'?'wall breached':e.breach==='no'?'wall held':'wall unreported')+' · preparation '+esc(e.prep)+'<br><small>'+esc(e.defense)+'</small>'+(s.subquests.some(r=>r.sourceEncounter===e.id)?'<br><small>Rebuilding planned for '+esc(shift(e.date,1))+'</small>':'')+'<br><button class="secondary" type="button" data-remove="'+esc(e.id)+'">Remove mistaken entry</button></div>').join('')||'<p class="muted">No encounters reported yet.</p>';
+ document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{if(confirm('Remove this encounter and any repair steps it created?')){s.encounters=s.encounters.filter(e=>e.id!==b.dataset.remove);s.subquests=s.subquests.filter(r=>r.sourceEncounter!==b.dataset.remove);save();render()}});
+ const all=entries(),done=all.filter(e=>e.result==='done').length,eligible=all.filter(e=>e.result!=='na').length,sq=s.subquests,sqRep=sq.filter(r=>r.result&&r.result!=='na');
+ $('stats').innerHTML='<p>'+done+' completed of '+eligible+' applicable logged quests.</p><p>'+s.encounters.filter(e=>e.outcome==='victory').length+' victories · '+s.encounters.filter(e=>e.outcome==='defeat').length+' defeats · '+s.encounters.filter(e=>e.breach==='yes'&&e.outcome==='victory').length+' victories after a breach.</p><p>'+sq.filter(r=>r.result==='done').length+' of '+sqRep.length+' reported repair/recovery steps completed · '+sq.filter(r=>!r.result).length+' unreported.</p>';
+ $('review').innerHTML=dayEnc().map(e=>'<p><strong>'+esc(e.enemy)+'</strong> · '+esc(contextName[e.context]||e.context)+' · '+esc(e.outcome)+' · '+(e.minutes==null?'duration not reported':e.minutes+' minutes')+(e.importedFrom?' · imported':'')+'</p>').join('')||'<p class="muted">No encounters logged for this day.</p>';
+}
+function setDay(d){if(/^\d{4}-\d{2}-\d{2}$/.test(d)){day=d;closeBattle();render()}}
+$('dateInput').onchange=()=>setDay($('dateInput').value);$('prevDay').onclick=()=>setDay(shift(day,-1));$('nextDay').onclick=()=>setDay(shift(day,1));
+function tab(name){['quests','watch','records'].forEach(id=>$(id).classList.toggle('hide',id!==name));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));$('scene').classList.toggle('night',name==='watch')}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));$('toWatch').onclick=()=>tab('watch');
+$('defense').value=presets.morning;$('context').onchange=()=>{$('defense').value=presets[$('context').value]};
+document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{choice=b.dataset.choice;document.querySelectorAll('[data-choice]').forEach(c=>c.classList.toggle('selected',c===b));$('followup').classList.toggle('hide',choice==='avoided');$('reflection').open=choice==='exceeded'});
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function story(e){const n=e.enemy.split(' the ')[0],p=contextName[e.context]||'your priority',prepared=e.prep==='yes';
+ if(e.lifeResponse==='avoided')return{fig:['🧙🏻‍♂️','🏰','👹'],title:'The wall holds!',text:pick([n+' circled the walls of your '+p+', searching for a gap. '+(prepared?'Your watchtower stood ready, and he slunk back into the dark.':'He found none. You held the line by will alone.'),'Torches blazed along the ramparts. '+n+' hurled himself at your '+p+' and broke like a wave on stone.'])};
+ if(e.lifeResponse==='returned')return{fig:['🧙🏻‍♂️','⚔️','👹'],title:n+' driven back!',text:pick([n+' slipped through a crack'+(prepared?' in walls you had raised':' where no wall had been raised')+' and seized your '+p+'. But you saw him, drew your blade, and drove him out. The village stands, though the wall bears a scar.','The gate gave way'+(e.minutes!=null?' for '+e.minutes+' minutes':'')+', and '+n+' was inside. Then you rose. You reclaimed your '+p+' and sent him fleeing. A hard-won victory.'])};
+ return{fig:['🧙🏻‍♂️','🔥','👹'],title:n+' breaks through!',text:pick([n+' overran the defenses of your '+p+(e.minutes!=null?' and held the ground for '+e.minutes+' minutes':'')+'. The watchtower smolders. But dawn is coming, and every fallen wall can be rebuilt.','The night belonged to '+n+'. Your '+p+' was lost this time. Rest, regroup, and choose how you will rebuild before the sun rises.'])};
+}
+let pending=null;
+function closeBattle(){$('battleResult').classList.add('hide');$('battleResult').innerHTML='';$('watchForm').classList.remove('hide');pending=null}
+function optList(group,opts){return opts.map(t=>'<button type="button" class="opt" data-group="'+group+'" data-text="'+esc(t)+'">'+esc(t)+'</button>').join('')+'<label for="custom-'+group+'">Or write your own</label><input id="custom-'+group+'" placeholder="Custom commitment">'}
+function showBattle(e){
+ const st=story(e),tomorrow=shift(e.date,1),breached=e.breach==='yes',defeat=e.outcome==='defeat';
+ let html='<div class="battle"><div class="figures">'+st.fig.map(f=>'<span>'+f+'</span>').join('')+'</div><span class="title">'+esc(st.title)+'</span><p class="story">'+esc(st.text)+'</p><small class="facts">Preparation: '+esc(e.prep)+' · '+(breached?'Wall breached':'Wall held')+' · '+esc(e.outcome)+'</small>';
+ if(breached){html+='<div class="rebuild"><h4>🔨 Repair the Wall</h4><p class="muted">What defense will you put in place for '+esc(contextName[e.context])+' on '+esc(tomorrow)+'?</p>'+optList('repair',repairOpts[e.context]||repairOpts.other);
+  if(defeat)html+='<h4>🌅 Recover Your Ground</h4><p class="muted">Optional: one real-life step to regain momentum.</p>'+optList('recover',recoverOpts[e.context]||recoverOpts.other);
+  html+='<button type="button" class="full" id="commitRebuild">Add to tomorrow\'s Expedition</button><button type="button" class="full secondary" id="skipRebuild">Skip for now</button><p class="status" id="rebuildMsg" aria-live="polite"></p></div>'}
+ else html+='<p class="done-note">No repairs needed. The wall stands strong.</p>';
+ html+='<button type="button" class="full'+(breached?' secondary hide':'')+'" id="another">Report Another Encounter</button></div>';
+ $('battleResult').innerHTML=html;$('battleResult').classList.remove('hide');$('watchForm').classList.add('hide');pending=e;
+ const sel={repair:'',recover:''};
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const g=b.dataset.group;const on=!b.classList.contains('selected');document.querySelectorAll('.opt[data-group="'+g+'"]').forEach(o=>o.classList.remove('selected'));if(on){b.classList.add('selected');sel[g]=b.dataset.text;const c=$('custom-'+g);if(c)c.value=''}else sel[g]=''});
+ ['repair','recover'].forEach(g=>{const c=$('custom-'+g);if(c)c.oninput=()=>{if(c.value.trim()){sel[g]='';document.querySelectorAll('.opt[data-group="'+g+'"]').forEach(o=>o.classList.remove('selected'))}}});
+ $('another').onclick=resetForm;
+ if(breached){$('commitRebuild').onclick=()=>{const picks=[];['repair','recover'].forEach(g=>{const c=$('custom-'+g);const t=(c&&c.value.trim())||sel[g];if(t)picks.push({kind:g,text:t.slice(0,200)})});
+   if(!picks.length){$('rebuildMsg').textContent='Choose or write at least one step, or skip for now.';return}
+   picks.forEach(p=>s.subquests.push({id:uid(),date:tomorrow,habit:contextHabit[e.context]||'defense',kind:p.kind,text:p.text,enemy:e.enemy,context:e.context,sourceEncounter:e.id,createdAt:new Date().toISOString()}));
+   save();render();$('commitRebuild').remove();$('skipRebuild').remove();document.querySelectorAll('.opt,.rebuild input,.rebuild label').forEach(n=>n.remove());
+   $('rebuildMsg').textContent='Added to '+tomorrow+' under "'+(habits.find(h=>h[0]===(contextHabit[e.context]||'defense'))[1])+'". Completing it in real life repairs the wall.';$('another').classList.remove('hide')};
+  $('skipRebuild').onclick=()=>{$('rebuildMsg').textContent='No rebuilding step added. You can still plan one in real life.';$('commitRebuild').remove();$('skipRebuild').remove();document.querySelectorAll('.opt,.rebuild input,.rebuild label').forEach(n=>n.remove());$('another').classList.remove('hide')}}
+}
+function resetForm(){closeBattle();choice='';document.querySelectorAll('[data-choice]').forEach(b=>b.classList.remove('selected'));$('followup').classList.add('hide');$('minutes').value='';$('reason').value='';$('notes').value='';$('reflection').open=false;$('message').textContent=''}
+$('record').onclick=()=>{if(!choice){$('message').textContent='Choose what happened in real life first.';return}
+ const raw=$('minutes').value.trim(),minutes=raw===''?null:Number(raw);
+ if(choice!=='avoided'&&raw!==''&&(!Number.isInteger(minutes)||minutes<0||minutes>1440)){$('message').textContent='Enter 0–1440 minutes, or leave it blank.';return}
+ const outcome=choice==='exceeded'?'defeat':'victory',breach=choice==='avoided'?'no':'yes';
+ const e={id:uid(),date:day,loggedAt:new Date().toISOString(),enemy:$('enemy').value,context:$('context').value,defense:$('defense').value.trim(),prep:$('prep').value,appeared:'yes',breach,minutes:choice==='avoided'?null:minutes,boundary:outcome==='victory'?'yes':'no',recovery:choice==='returned'?'yes':choice==='exceeded'?'no':'na',reason:choice==='avoided'?'':$('reason').value,notes:choice==='avoided'?'':$('notes').value.trim(),outcome,lifeResponse:choice};
+ s.encounters.push(e);save();render();showBattle(e)};
+function cell(v){let a=String(v??'');if(/^\s*[=+@-]/.test(a))a="'"+a;return '"'+a.replaceAll('"','""')+'"'}
+function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('csv').onclick=()=>{const H=['date','type','item','result','logged_at','record_id','context','defense','prepared','wall_breached','minutes','boundary_held','recovered','reason','notes','life_response','parent_habit','source_encounter','repair_step','recovery_step'];const rows=[H];const blank=n=>Array(n).fill('');
+ entries().forEach(e=>rows.push([e.date,'habit',habits.find(h=>h[0]===e.id)?.[2]||e.id,e.result,e.loggedAt,...blank(15)]));
+ s.encounters.forEach(e=>{const mine=s.subquests.filter(r=>r.sourceEncounter===e.id);rows.push([e.date,'encounter',e.enemy,e.outcome,e.loggedAt,e.id,e.context,e.defense,e.prep,e.breach,e.minutes,e.boundary,e.recovery,e.reason,e.notes,e.lifeResponse||'legacy','','',mine.filter(r=>r.kind==='repair').map(r=>r.text).join(' | '),mine.filter(r=>r.kind==='recover').map(r=>r.text).join(' | ')])});
+ s.subquests.forEach(r=>rows.push([r.date,r.kind==='repair'?'repair_quest':'recovery_quest',r.text,r.result||'unreported',r.loggedAt||'',r.id,r.context,'','','','','','','','','',habits.find(h=>h[0]===r.habit)?.[2]||r.habit,r.sourceEncounter,'','']));
+ download('dawnward-ledger.csv',rows.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8')};
+$('backup').onclick=()=>download('dawnward-backup.json',JSON.stringify(s,null,2),'application/json');
+$('restore').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;try{const v=normalize(JSON.parse(await f.text()));if(!v)throw Error();if(confirm('Replace current records with this backup?')){s=v;save();render()}}catch(e){alert('That file is not a valid Dawnward or First Watch backup.')}ev.target.value=''};
+render();if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});})();
+</script></body></html>
